@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bé tô màu</title>
+<meta name="description" content="Bé tô màu: chọn màu rồi chạm vào tranh để tô. Có ngôi nhà, con mèo, con cá, bông hoa, ô tô, cầu vồng và bạn cú.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffc93c,#1d2a4a);--sky:light-dark(#ffe28a,#26365e);--card:light-dark(#fffdf5,#13203d);
+--ink:light-dark(#2b1d0e,#fff6dc);--teal:light-dark(#11847e,#3cc8bf);--pink:#ff4f7b;--soft:light-dark(#fff0c2,#2b3d68)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:17px/1.45 "Baloo 2",system-ui,sans-serif;overflow-x:clip;
+background-image:radial-gradient(circle at 12% 8%,var(--sky) 0 120px,transparent 121px),radial-gradient(circle at 92% 80%,var(--sky) 0 170px,transparent 171px)}
+main{max-width:1000px;margin:0 auto;padding:14px 16px 32px}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.home{display:inline-block;color:inherit;font-weight:700;font-size:16px;text-decoration:none;background:var(--card);border-radius:99px;padding:6px 14px;min-height:44px;line-height:32px}
+h1{font-size:clamp(32px,7vw,48px);line-height:1.05;margin:4px 0;font-weight:800}
+button{font:inherit;color:inherit;cursor:pointer;border:0}
+button:focus-visible,a:focus-visible{outline:4px solid var(--pink);outline-offset:3px}
+.pics{display:flex;gap:10px;overflow-x:auto;padding:6px 2px 12px;scroll-snap-type:x mandatory}
+.pics button{flex:none;scroll-snap-align:start;background:var(--card);border-radius:18px;padding:6px 6px 2px;width:92px;box-shadow:0 4px 0 #0002;font-weight:700;font-size:15px}
+.pics button[aria-pressed=true]{background:var(--teal);color:#fff}
+.pics svg{width:80px;height:80px;display:block;border-radius:12px}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:16px;align-items:start}
+.stage{background:var(--card);border-radius:28px;padding:12px;box-shadow:0 8px 0 #0002}
+.stage svg{width:100%;height:auto;display:block;border-radius:18px;touch-action:manipulation;cursor:pointer}
+.side{background:var(--card);border-radius:28px;padding:14px;box-shadow:0 8px 0 #0002}
+.msg{font-weight:700;font-size:20px;line-height:1.2;margin:0 0 10px;min-height:2.4em}
+.pal{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.pal button{aspect-ratio:1;border-radius:50%;border:3px solid #0003;min-height:44px;position:relative;font-size:13px;font-weight:800}
+.pal button[aria-pressed=true]{outline:5px solid var(--ink);outline-offset:2px;transform:scale(1.08)}
+.tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
+.tools button{background:var(--soft);border-radius:16px;min-height:52px;font-weight:800;font-size:16px;line-height:1.1;padding:4px}
+.tools #save{background:var(--pink);color:#fff}
+.cur{display:flex;align-items:center;gap:8px;margin-bottom:10px;font-weight:700}
+.cur i{width:34px;height:34px;border-radius:50%;border:3px solid #0003;display:inline-block}
+@keyframes pop{0%{transform:scale(.9)}60%{transform:scale(1.04)}100%{transform:scale(1)}}
+.yay{animation:pop .5s}
+@media(max-width:760px){
+  .wrap{grid-template-columns:minmax(0,1fr)}
+  .pal{grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}
+  .msg{min-height:0}
+  .pics button{width:72px;font-size:13px}
+  .pics svg{width:60px;height:60px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div><a class="home" href="index.html">← Góc chơi của bé</a><h1>Bé tô màu</h1></div>
+</header>
+<nav class="pics" id="pics" aria-label="Chọn tranh"></nav>
+<div class="wrap">
+  <section class="stage" id="stage"></section>
+  <aside class="side">
+    <p class="msg" id="msg" aria-live="polite">Chọn một màu, rồi chạm vào tranh để tô nhé!</p>
+    <div class="cur">Màu đang chọn: <i id="cur"></i></div>
+    <div class="pal" id="pal"></div>
+    <div class="tools">
+      <button id="undo">Quay lại</button>
+      <button id="clear">Tô lại từ đầu</button>
+      <button id="save">Lưu tranh</button>
+    </div>
+  </aside>
+</div>
+</main>
+
+<script>
+{
+const COLORS = [
+  ['#ff4d4d','Đỏ'],['#ff8a3d','Cam'],['#ffd23f','Vàng'],['#8bd450','Xanh lá non'],
+  ['#22a55b','Xanh lá'],['#3cc8bf','Xanh ngọc'],['#7cc6ff','Xanh da trời'],['#3a6df0','Xanh dương'],
+  ['#9b5de5','Tím'],['#ff6fb5','Hồng'],['#a0522d','Nâu'],['#f3d9a8','Màu da'],
+  ['#9a9a9a','Xám'],['#2b1d0e','Đen'],['#ffffff','Tẩy']
+];
+const WHITE = '#ffffff';
+const BG = '<rect class="r" x="2" y="2" width="396" height="396" rx="20"/>';
+const GROUND = y => `<path class="r" d="M2 ${y} Q100 ${y-20} 200 ${y} T398 ${y} V378 Q398 398 378 398 H22 Q2 398 2 378Z"/>`;
+const CLOUD = (x,y) => `<path class="r" transform="translate(${x},${y})" d="M0 40 a24 24 0 0 1 30 -30 a30 30 0 0 1 56 0 a24 24 0 0 1 30 30 a18 18 0 0 1 -10 28 h-96 a18 18 0 0 1 -10 -28z"/>`;
+const PICS = [
+  {id:'nha', name:'Ngôi nhà', svg: BG + GROUND(300) +
+    '<circle class="r" cx="330" cy="70" r="36"/>' + CLOUD(40,60) +
+    '<rect class="r" x="90" y="190" width="170" height="130"/>' +
+    '<rect class="r" x="220" y="110" width="26" height="60"/>' +
+    '<path class="r" d="M70 195 L175 105 L280 195Z"/>' +
+    '<path class="r" d="M150 320 V255 a25 25 0 0 1 50 0 V320Z"/>' +
+    '<rect class="r" x="104" y="215" width="36" height="36"/><rect class="r" x="212" y="215" width="36" height="36"/>' +
+    '<rect class="r" x="312" y="240" width="22" height="82"/><circle class="r" cx="323" cy="215" r="42"/>'},
+  {id:'meo', name:'Con mèo', svg: BG +
+    '<circle class="r" cx="335" cy="335" r="32"/><path class="l" d="M310 320 q25 10 50 -4 M308 342 q28 10 54 -6"/>' +
+    '<path class="r" d="M260 300 C340 300 352 220 322 190 C312 180 300 190 308 200 C330 232 310 282 255 282Z"/>' +
+    '<ellipse class="r" cx="200" cy="290" rx="80" ry="70"/>' +
+    '<ellipse class="r" cx="200" cy="302" rx="44" ry="44"/>' +
+    '<ellipse class="r" cx="165" cy="354" rx="24" ry="14"/><ellipse class="r" cx="235" cy="354" rx="24" ry="14"/>' +
+    '<path class="r" d="M118 150 L128 66 L186 114Z"/><path class="r" d="M282 150 L272 66 L214 114Z"/>' +
+    '<circle class="r" cx="200" cy="165" r="80"/>' +
+    '<path class="r" d="M140 108 L134 88 L156 100Z"/><path class="r" d="M260 108 L266 88 L244 100Z"/>' +
+    '<ellipse class="r" cx="170" cy="155" rx="14" ry="18"/><ellipse class="r" cx="230" cy="155" rx="14" ry="18"/>' +
+    '<path class="r" d="M189 184 L211 184 L200 197Z"/>' +
+    '<path class="l" d="M200 197 q-10 14 -22 6 M200 197 q10 14 22 6 M150 190 l-45 -8 M150 200 l-45 6 M250 190 l45 -8 M250 200 l45 6"/>'},
+  {id:'ca', name:'Con cá', svg: BG + GROUND(330) +
+    '<path class="r" d="M60 336 C40 290 80 260 60 220 C92 250 72 290 86 334Z"/>' +
+    '<path class="r" d="M330 336 C312 300 345 270 328 240 C356 266 340 300 352 334Z"/>' +
+    '<path class="r" d="M280 180 L352 118 L338 180 L352 242Z"/>' +
+    '<path class="r" d="M150 112 Q190 50 240 114Z"/>' +
+    '<path class="r" d="M160 250 Q185 290 215 252Z"/>' +
+    '<ellipse class="r" cx="190" cy="180" rx="110" ry="75"/>' +
+    '<path class="r" d="M200 112 Q180 180 200 250 L228 246 Q208 180 228 116Z"/>' +
+    '<circle class="r" cx="120" cy="165" r="17"/><circle class="r" cx="115" cy="163" r="7"/>' +
+    '<path class="l" d="M84 196 q12 8 24 0"/>' +
+    '<circle class="r" cx="80" cy="92" r="14"/><circle class="r" cx="56" cy="52" r="9"/><circle class="r" cx="100" cy="38" r="7"/>'},
+  {id:'hoa', name:'Bông hoa', svg: BG +
+    '<circle class="r" cx="340" cy="62" r="30"/>' +
+    '<rect class="r" x="192" y="170" width="16" height="130"/>' +
+    '<path class="r" d="M200 262 C150 272 118 232 128 214 C160 214 190 230 200 262Z"/>' +
+    '<path class="r" d="M200 240 C250 250 282 210 272 192 C240 192 210 208 200 240Z"/>' +
+    '<path class="r" d="M140 312 H260 L245 390 H155Z"/><rect class="r" x="128" y="294" width="144" height="26" rx="8"/>' +
+    '<circle class="r" cx="250" cy="140" r="38"/><circle class="r" cx="225" cy="183" r="38"/><circle class="r" cx="175" cy="183" r="38"/>' +
+    '<circle class="r" cx="150" cy="140" r="38"/><circle class="r" cx="175" cy="97" r="38"/><circle class="r" cx="225" cy="97" r="38"/>' +
+    '<circle class="r" cx="200" cy="140" r="32"/>'},
+  {id:'xe', name:'Ô tô', svg: BG +
+    '<path class="r" d="M2 300 H398 V378 Q398 398 378 398 H22 Q2 398 2 378Z"/>' +
+    '<rect class="r" x="20" y="344" width="56" height="12" rx="4"/><rect class="r" x="130" y="344" width="56" height="12" rx="4"/><rect class="r" x="240" y="344" width="56" height="12" rx="4"/><rect class="r" x="342" y="344" width="40" height="12" rx="4"/>' +
+    '<circle class="r" cx="70" cy="70" r="34"/>' + CLOUD(240,50) +
+    '<path class="r" d="M118 202 L160 140 H262 L304 202Z"/>' +
+    '<path class="r" d="M142 198 L170 154 H205 V198Z"/><path class="r" d="M215 198 V154 H254 L280 198Z"/>' +
+    '<rect class="r" x="58" y="196" width="294" height="80" rx="24"/>' +
+    '<circle class="r" cx="334" cy="222" r="11"/><rect class="r" x="60" y="214" width="16" height="16" rx="4"/>' +
+    '<path class="l" d="M210 200 V272 M222 226 h18"/>' +
+    '<circle class="r" cx="120" cy="286" r="34"/><circle class="r" cx="120" cy="286" r="14"/>' +
+    '<circle class="r" cx="290" cy="286" r="34"/><circle class="r" cx="290" cy="286" r="14"/>'},
+  {id:'cauvong', name:'Cầu vồng', svg: BG +
+    '<circle class="r" cx="345" cy="62" r="32"/>' + GROUND(330) +
+    [170,148,126,104,82].map(R=>{const r=R-22;return `<path class="r" d="M${200-R} 300 A${R} ${R} 0 0 1 ${200+R} 300 L${200+r} 300 A${r} ${r} 0 0 0 ${200-r} 300Z"/>`}).join('') +
+    CLOUD(-4,262) + CLOUD(288,262) + CLOUD(60,40)},
+  {id:'cu', name:'Bạn cú', svg: BG +
+    '<circle class="r" cx="340" cy="60" r="28"/><path class="l" d="M60 60 l8 8 M80 40 l4 10 M40 90 l10 2"/>' +
+    '<path class="r" d="M10 336 Q200 312 390 342 L390 362 Q200 336 10 356Z"/>' +
+    '<path class="r" d="M110 110 L134 38 L170 92Z"/><path class="r" d="M290 110 L266 38 L230 92Z"/>' +
+    '<ellipse class="r" cx="200" cy="206" rx="120" ry="132"/>' +
+    '<path class="r" d="M88 190 Q60 260 118 300 Q104 250 108 196Z"/><path class="r" d="M312 190 Q340 260 282 300 Q296 250 292 196Z"/>' +
+    '<ellipse class="r" cx="200" cy="248" rx="72" ry="78"/>' +
+    '<circle class="r" cx="152" cy="152" r="45"/><circle class="r" cx="248" cy="152" r="45"/>' +
+    '<circle class="r" cx="158" cy="155" r="21"/><circle class="r" cx="242" cy="155" r="21"/>' +
+    '<path class="r" d="M182 188 L218 188 L200 218Z"/>' +
+    '<ellipse class="r" cx="166" cy="334" rx="20" ry="11"/><ellipse class="r" cx="234" cy="334" rx="20" ry="11"/>' +
+    '<path class="l" d="M176 250 q12 10 24 0 q12 10 24 0 M164 280 q12 10 24 0 q12 10 24 0 q12 10 24 0"/>'}
+];
+
+const $ = id => document.getElementById(id);
+const load = id => { try { return JSON.parse(localStorage.getItem('gcb-tomau-'+id)) || [] } catch(e) { return [] } };
+const store = (id,f) => { try { localStorage.setItem('gcb-tomau-'+id, JSON.stringify(f)) } catch(e) {} };
+let cur = 0, color = COLORS[2][0], fills = load(PICS[0].id), undo = [], cheered = false;
+try { cur = Math.max(0, PICS.findIndex(p=>p.id===localStorage.getItem('gcb-tomau-pic'))) } catch(e) {}
+fills = load(PICS[cur].id);
+
+/* ---------- sound ---------- */
+let ac;
+function tone(freqs, dur=.1){
+  try{
+    ac = ac || new (window.AudioContext||window.webkitAudioContext)();
+    freqs.forEach((f,k)=>{
+      const o=ac.createOscillator(), g=ac.createGain(), t=ac.currentTime+k*dur;
+      o.type='sine'; o.frequency.value=f;
+      g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(.2,t+.02); g.gain.exponentialRampToValueAtTime(.0001,t+dur*1.6);
+      o.connect(g).connect(ac.destination); o.start(t); o.stop(t+dur*1.8);
+    });
+  }catch(e){}
+}
+
+/* ---------- drawing ---------- */
+function svgFor(p, f, label){
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="${label||p.name}">${p.svg}</svg>`;
+}
+function paint(svg, f){
+  svg.querySelectorAll('.r').forEach((el,i)=>{
+    el.setAttribute('fill', f[i] || WHITE);
+    el.setAttribute('stroke','#2b1d0e'); el.setAttribute('stroke-width','4'); el.setAttribute('stroke-linejoin','round');
+    el.dataset.i = i;
+  });
+  svg.querySelectorAll('.l').forEach(el=>{
+    el.setAttribute('fill','none'); el.setAttribute('stroke','#2b1d0e'); el.setAttribute('stroke-width','4'); el.setAttribute('stroke-linecap','round');
+  });
+}
+function drawPics(){
+  $('pics').innerHTML = PICS.map((p,k)=>`<button id="pic-${p.id}" data-k="${k}" aria-pressed="${k===cur}">${svgFor(p)}${p.name}</button>`).join('');
+  PICS.forEach(p=>paint($('pic-'+p.id).querySelector('svg'), p.id===PICS[cur].id ? fills : load(p.id)));
+}
+function drawStage(){
+  $('stage').innerHTML = svgFor(PICS[cur], fills, 'Tranh ' + PICS[cur].name + ', chạm để tô màu');
+  paint($('stage').querySelector('svg'), fills);
+}
+function drawPal(){
+  $('pal').innerHTML = COLORS.map(([c,n])=>`<button style="background:${c};color:#2b1d0e" data-c="${c}" aria-label="${n}" title="${n}" aria-pressed="${c===color}">${c===WHITE?'Tẩy':''}</button>`).join('');
+  $('cur').style.background = color;
+}
+function refreshThumb(){
+  const t = $('pic-'+PICS[cur].id); if (t) paint(t.querySelector('svg'), fills);
+}
+function regions(){ return $('stage').querySelectorAll('.r').length }
+function checkDone(){
+  const n = regions();
+  let done = true; for (let i=0;i<n;i++) if (!fills[i] || fills[i]===WHITE) { done=false; break }
+  if (done && !cheered){
+    cheered = true;
+    $('msg').textContent = 'Tranh đẹp quá! Bé giỏi lắm!';
+    $('stage').classList.remove('yay'); void $('stage').offsetWidth; $('stage').classList.add('yay');
+    tone([523,659,784,1047],.14);
+  }
+}
+
+/* ---------- actions ---------- */
+function pick(k){
+  cur = k; fills = load(PICS[k].id); undo = []; cheered = false;
+  try { localStorage.setItem('gcb-tomau-pic', PICS[k].id) } catch(e) {}
+  document.querySelectorAll('#pics button').forEach(b=>b.setAttribute('aria-pressed', +b.dataset.k===k));
+  drawStage();
+  $('msg').textContent = 'Mình tô ' + PICS[k].name.toLowerCase() + ' nhé!';
+}
+$('pics').addEventListener('click', e=>{ const b=e.target.closest('button'); if(b) pick(+b.dataset.k) });
+$('pal').addEventListener('click', e=>{
+  const b=e.target.closest('button'); if(!b) return;
+  color = b.dataset.c; drawPal(); tone([880],.06);
+  $('msg').textContent = color===WHITE ? 'Chạm vào chỗ muốn xóa màu nhé.' : 'Màu ' + b.title.toLowerCase() + '! Chạm vào tranh để tô.';
+});
+$('stage').addEventListener('click', e=>{
+  const el = e.target.closest('.r'); if(!el) return;
+  const i = +el.dataset.i, old = fills[i] || WHITE;
+  if (old === color) return;
+  undo.push([i, old]); if (undo.length > 100) undo.shift();
+  fills[i] = color; el.setAttribute('fill', color);
+  store(PICS[cur].id, fills); refreshThumb();
+  tone([color===WHITE?440:660+Math.random()*300],.08);
+  if (color===WHITE) cheered = false;
+  checkDone();
+});
+$('undo').addEventListener('click', ()=>{
+  const u = undo.pop();
+  if (!u) { $('msg').textContent = 'Chưa có gì để quay lại.'; return }
+  fills[u[0]] = u[1]; store(PICS[cur].id, fills); cheered = false;
+  paint($('stage').querySelector('svg'), fills); refreshThumb();
+});
+let sure = false, sureT;
+$('clear').addEventListener('click', ()=>{
+  if (!sure){ sure = true; $('clear').textContent = 'Chạm lần nữa để xóa'; clearTimeout(sureT);
+    sureT = setTimeout(()=>{ sure=false; $('clear').textContent='Tô lại từ đầu' }, 3000); return }
+  sure = false; $('clear').textContent = 'Tô lại từ đầu';
+  undo = []; fills = []; cheered = false; store(PICS[cur].id, fills);
+  paint($('stage').querySelector('svg'), fills); refreshThumb();
+  $('msg').textContent = 'Tranh trắng tinh rồi, tô lại nào!';
+});
+$('save').addEventListener('click', ()=>{
+  try{
+    const svg = $('stage').querySelector('svg').cloneNode(true);
+    svg.setAttribute('width','800'); svg.setAttribute('height','800');
+    const xml = new XMLSerializer().serializeToString(svg);
+    const img = new Image();
+    img.onload = ()=>{
+      const c = document.createElement('canvas'); c.width = c.height = 800;
+      const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0,0,800,800); x.drawImage(img,0,0,800,800);
+      c.toBlob(b=>{
+        const a = document.createElement('a'); a.href = URL.createObjectURL(b);
+        a.download = 'be-to-mau-' + PICS[cur].id + '.png'; document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(()=>URL.revokeObjectURL(a.href), 4000);
+        $('msg').textContent = 'Đã lưu tranh vào máy!';
+      }, 'image/png');
+    };
+    img.onerror = ()=>{ $('msg').textContent = 'Chưa lưu được, bố mẹ chụp màn hình giúp bé nhé.' };
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(xml);
+  }catch(e){ $('msg').textContent = 'Chưa lưu được, bố mẹ chụp màn hình giúp bé nhé.' }
+});
+
+drawPics(); drawPal(); drawStage();
+}
+</script>
+</body>
+</html>
