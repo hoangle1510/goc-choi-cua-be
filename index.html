@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Góc chơi của bé</title>
+<meta name="description" content="Góc chơi của bé: các trò chơi học tập vui nhộn cho trẻ 5–7 tuổi, chơi trên điện thoại và máy tính.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffc93c,#1d2a4a);--sky:light-dark(#ffe28a,#26365e);--card:light-dark(#fffdf5,#13203d);
+--ink:light-dark(#2b1d0e,#fff6dc);--teal:light-dark(#11847e,#3cc8bf);--pink:#ff4f7b;--soft:light-dark(#fff0c2,#2b3d68)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:17px/1.45 "Baloo 2",system-ui,sans-serif;overflow-x:clip;
+background-image:radial-gradient(circle at 12% 8%,var(--sky) 0 130px,transparent 131px),radial-gradient(circle at 92% 70%,var(--sky) 0 180px,transparent 181px)}
+main{max-width:960px;margin:0 auto;padding:24px 16px 40px}
+.hero{display:flex;align-items:center;gap:20px;flex-wrap:wrap;margin-bottom:24px}
+.hero svg{width:clamp(110px,22vw,170px);flex:none}
+h1{font-size:clamp(38px,8vw,60px);line-height:1.05;margin:0;font-weight:800}
+.hero p{font-size:clamp(18px,3.6vw,24px);margin:6px 0 0;font-weight:500}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px}
+.game{display:flex;flex-direction:column;background:var(--card);border-radius:26px;padding:18px;color:inherit;text-decoration:none;box-shadow:0 8px 0 #0002;transition:transform .15s}
+a.game:hover,a.game:focus-visible{transform:translateY(-4px)}
+a.game:focus-visible{outline:4px solid var(--pink);outline-offset:3px}
+.art{height:130px;border-radius:18px;background:var(--soft);display:flex;align-items:center;justify-content:center;gap:6px;font-size:52px;margin-bottom:12px}
+.game h2{font-size:28px;line-height:1.1;margin:0 0 4px}
+.game p{margin:0 0 14px;flex:1}
+.btn{align-self:flex-start;background:var(--pink);color:#fff;border-radius:99px;padding:8px 24px;font-weight:800;font-size:20px}
+.soon{opacity:.7}
+.soon .btn{background:var(--soft);color:var(--ink)}
+footer{text-align:center;font-size:14px;opacity:.75;margin-top:28px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <section class="hero">
+    <svg viewBox="0 0 100 110" aria-hidden="true">
+      <path d="M20 30 L28 6 L40 24 Z M80 30 L72 6 L60 24 Z" fill="#8a5a2b"/>
+      <ellipse cx="50" cy="62" rx="40" ry="44" fill="#a86b35"/>
+      <ellipse cx="50" cy="76" rx="24" ry="26" fill="#f3d9a8"/>
+      <circle cx="34" cy="44" r="15" fill="#fff"/><circle cx="66" cy="44" r="15" fill="#fff"/>
+      <circle cx="36" cy="45" r="7" fill="#2b1d0e"/><circle cx="64" cy="45" r="7" fill="#2b1d0e"/>
+      <circle cx="38" cy="42" r="2.5" fill="#fff"/><circle cx="66" cy="42" r="2.5" fill="#fff"/>
+      <path d="M44 56 L56 56 L50 66 Z" fill="#ff9f1c"/>
+      <path d="M38 104 l4-8 4 8 M54 104 l4-8 4 8" stroke="#ff9f1c" stroke-width="4" fill="none" stroke-linecap="round"/>
+    </svg>
+    <div>
+      <h1>Góc chơi của bé</h1>
+      <p>Chào bé! Hôm nay mình chơi trò gì nào?</p>
+    </div>
+  </section>
+
+  <section class="grid">
+    <a class="game" href="vuon-hoc-vui.html">
+      <div class="art">🍎 🔢 🔤</div>
+      <h2>Vườn học vui</h2>
+      <p>Đếm số, cộng trừ trong phạm vi 10 và tìm chữ cái đầu cùng bạn cú.</p>
+      <span class="btn">Chơi ngay</span>
+    </a>
+    <div class="game soon">
+      <div class="art">🧱 🏠 🚗</div>
+      <h2>Bé lắp ráp</h2>
+      <p>Ghép các khối thành ngôi nhà, xe và con vật.</p>
+      <span class="btn">Sắp có</span>
+    </div>
+    <div class="game soon">
+      <div class="art">🎨 🖍️ 🌈</div>
+      <h2>Bé tô màu</h2>
+      <p>Tô màu những bức tranh thật xinh.</p>
+      <span class="btn">Sắp có</span>
+    </div>
+  </section>
+
+  <footer>Chơi được trên điện thoại, iPad và máy tính.</footer>
+</main>
+</body>
+</html>
